@@ -8,7 +8,7 @@ A practical walkthrough aligned directly with the implemented code in this repos
 
 > "I built **BidLedger**, a full-stack British Auction RFQ platform for freight procurement using **React + Vite (JavaScript)** on the frontend, **FastAPI + SQLAlchemy + Alembic** on the backend, and **Neon PostgreSQL** for storage.
 >
-> In a normal RFQ, suppliers send sealed quotes once and buyers pick a winner. In a **British Auction (reverse auction)**, suppliers see the live leaderboard (`L1`, `L2`, `L3`) and compete by lowering their total bid (`Freight + Origin + Destination`). To stop last-second sniping, the buyer configures a trigger window **X**, extension duration **Y**, and one of three trigger rules: *Any Bid Received*, *Any Supplier Rank Change*, or *L1 Rank Change*.
+> In a normal RFQ, suppliers send sealed quotes once and buyers pick a winner. In a **British Auction (reverse auction)**, suppliers see the live leaderboard (`L1`, `L2`, `L3`) and compete by lowering their total bid (`Freight + Origin + Destination`). To stop last-second sniping, the buyer configures a trigger window **X**, extension duration **Y**, and one of three trigger rules: _Any Bid Received_, _Any Supplier Rank Change_, or _L1 Rank Change_.
 >
 > Every time a supplier submits a quote, the backend locks the RFQ row in PostgreSQL with `SELECT ... FOR UPDATE`, derives the live auction status from UTC timestamps, enforces that the new bid is strictly lower than the supplier's previous best, inserts an immutable bid record, compares the before/after leaderboards, and runs a pure extension service function that adds **Y** minutes capped at the **forced bid close time**. All bids, rank shifts, and extensions are logged to PostgreSQL and displayed in the React UI with 8-second REST polling and a server-synced countdown."
 
@@ -17,7 +17,7 @@ A practical walkthrough aligned directly with the implemented code in this repos
 ## 2. What Problem It Solves
 
 - **Normal RFQ**: Static, opaque, little incentive for price discovery.
-- **British Auction RFQ**: Transparent, competitive downward bidding with automated anti-sniping extensions and a hard forced-close ceiling so auctions stay fair *and* always finish on time.
+- **British Auction RFQ**: Transparent, competitive downward bidding with automated anti-sniping extensions and a hard forced-close ceiling so auctions stay fair _and_ always finish on time.
 
 ---
 
@@ -34,6 +34,7 @@ A practical walkthrough aligned directly with the implemented code in this repos
 ## 4. Codebase Map (Where to Point During the Demo)
 
 ### Backend (`backend/app/`)
+
 - `core/config.py`: Loads `.env` and normalizes `postgres://` / `postgresql://` URLs to `postgresql+psycopg://`.
 - `core/security.py`: `bcrypt` password hashing and `PyJWT` token creation/verification.
 - `core/time_utils.py`: `utc_now()` and `ensure_utc()` so naive SQLite datetimes and aware Postgres datetimes behave identically.
@@ -46,6 +47,7 @@ A practical walkthrough aligned directly with the implemented code in this repos
 - `migrations/versions/0001_initial_schema.py`: Full schema with FK, unique, check constraints, and indexes.
 
 ### Frontend (`frontend/src/`)
+
 - `services/api.js`: Central Axios client + `extractApiError()` helper.
 - `context/AuthContext.jsx`: Session restore, login, register, logout.
 - `hooks/useCountdown.js`: Computes countdown using backend `server_time` offset.
@@ -59,19 +61,24 @@ A practical walkthrough aligned directly with the implemented code in this repos
 ## 5. Core Logic Walkthrough
 
 ### A. Total Bid Calculation
+
 Calculated on the **backend** using Python `Decimal` (never trusting a client-supplied total):
+
 ```python
 total_bid = (freight_charges + origin_charges + destination_charges).quantize(Decimal("0.01"))
 ```
+
 The frontend mirrors the sum purely for live preview before confirmation.
 
 ### B. Supplier Ranking & Tie-Breaker
+
 1. Group all accepted bids for the RFQ by `supplier_id`.
 2. Pick each supplier's best accepted bid using `(total_bid_amount, submitted_at, id)` ascending.
 3. Sort suppliers by the same tuple and assign `L1`, `L2`, `L3`, ...
 4. Equal bid amounts break ties in favor of the **earlier** submission.
 
 ### C. Detecting Rank Change vs L1 Change
+
 - `before_ranks = {supplier_id: rank_position}` before inserting the new bid.
 - `after_ranks = {supplier_id: rank_position}` after inserting the new bid.
 - `any_rank_changed = before_ranks != after_ranks`.
@@ -79,7 +86,9 @@ The frontend mirrors the sum purely for live preview before confirmation.
 - Example: If Supplier A is L1 (`10,000`), Supplier B is L2 (`12,000`), and Supplier C drops from L3 (`13,000`) to `11,000`, then `C` moves to L2 and `B` moves to L3 → `any_rank_changed = True`, `l1_changed = False`. Under the **L1 Rank Change** rule, the auction does **not** extend.
 
 ### D. British Auction Extension Rules
+
 Inside `evaluate_extension()` (`backend/app/services/extension_service.py`):
+
 1. Compute trigger window against the **current** close time (including prior extensions):
    `window_start = current_close - timedelta(minutes=trigger_window_minutes)`
    `in_trigger_window = window_start <= submitted_at < current_close`
@@ -89,6 +98,7 @@ Inside `evaluate_extension()` (`backend/app/services/extension_service.py`):
 4. Only extend and write an `auction_extended` log event if `new_close_time > current_close`. If already at `forced_close`, log `auction_force_close_reached` instead of a misleading extension.
 
 ### E. Auction Status Derivation (`Closed` vs `Force Closed`)
+
 - `now < bid_start_at` → `Scheduled`
 - `current_bid_close_at >= forced_bid_close_at and now >= forced_bid_close_at` → `Force Closed`
 - `now >= current_bid_close_at` → `Closed`

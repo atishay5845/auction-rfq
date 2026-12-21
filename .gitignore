@@ -30,3 +30,8 @@ frontend/.env
 .idea/
 .DS_Store
 Thumbs.db
+
+# ignore extra files
+INTERVIEW_GUIDE.md
+TODO.md
+
