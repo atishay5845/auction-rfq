@@ -106,7 +106,7 @@ There is no supplier invitation or buyer approval workflow in the current implem
 
 The Auction RFQ application is deployed and accessible online.
 
-**[🚀 Open Live Application](https://auction-rfq.vercel.app/login)**
+**[🚀 Open Live Application](https://auction-rfq.vercel.app/)**
 
 The frontend can also be previewed locally by following the [Local Development Setup](#-local-development-setup).
 
