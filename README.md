@@ -47,38 +47,38 @@ Auction status is derived from UTC timestamps by the backend. It does not depend
 
 ## ✨ Features
 
-| Feature | Description | Implemented behavior |
-|---|---|---|
-| Buyer and supplier accounts | Separate registration and sign-in flows for procurement buyers and suppliers. | Passwords are hashed with bcrypt; the API issues JWT access tokens and enforces role-specific operations. |
-| RFQ creation | Buyers define the procurement requirement and auction schedule. | Stores RFQ name, unique reference ID, service date, start time, initial close time, and forced close time. |
-| Configurable extension rules | Buyers choose how a late-auction event can extend bidding. | Supports `bid_received`, `any_rank_change`, and `l1_rank_change` trigger types, with configurable `X` and `Y` minute values. |
-| Supplier quotations | Suppliers submit a structured quotation for an active auction. | Captures carrier name, freight charges, origin charges, destination charges, transit time, and quote validity. |
-| Server-side total calculation | The API calculates the authoritative quotation amount. | `total_bid_amount = freight_charges + origin_charges + destination_charges`, using Python `Decimal` and database `NUMERIC(14, 2)`. |
-| Own-best-bid validation | Prevents a supplier from replacing their best quote with an equal or higher total. | Each accepted bid must be strictly lower than that supplier's previous lowest accepted bid for the RFQ. |
-| Supplier leaderboard | Ranks suppliers by their best accepted quotation. | Shows `L1`, `L2`, `L3`, and subsequent ranks; equal totals are ordered by submission time, then bid ID. |
-| Bid history | Preserves the sequence of accepted supplier quotations. | Each accepted bid is inserted as a new record; historical bid rows are not overwritten by later submissions. |
-| Automatic auction extensions | Applies the configured extension rule when a qualifying event occurs in the trigger window. | Adds `Y` minutes to the current close time and caps it at `forced_bid_close_at`. |
-| Activity log | Provides an auction-level event history. | Records RFQ creation, bid submission, rank/L1 changes, extensions, and the forced-close cap event. |
-| Live auction status | Displays scheduled, active, and completed auction states. | The API derives `Scheduled`, `Active`, `Closed`, or `Force Closed` from UTC schedule timestamps on each relevant request. |
-| Buyer dashboard | Summarizes auctions created by the buyer. | Displays role-aware auction and activity metrics, with recent RFQs. |
-| Supplier dashboard | Summarizes auctions and the supplier's participation. | Displays participation, bid, and L1-position metrics, along with recent auctions. |
-| Auction discovery | Helps authenticated users find auctions. | Supports text search, status filtering, and sorting by close time, lowest bid, or creation date. |
-| Live auction details | Keeps the detail view current during bidding. | Refreshes auction details, leaderboard, bid history, and activity through REST requests every 8 seconds. The countdown display ticks every second and uses the API's server time offset. |
-| Responsive application shell | Provides navigation for desktop and smaller screens. | Uses a sidebar, mobile navigation drawer, and role-aware navigation items. |
+| Feature                       | Description                                                                                 | Implemented behavior                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buyer and supplier accounts   | Separate registration and sign-in flows for procurement buyers and suppliers.               | Passwords are hashed with bcrypt; the API issues JWT access tokens and enforces role-specific operations.                                                                                |
+| RFQ creation                  | Buyers define the procurement requirement and auction schedule.                             | Stores RFQ name, unique reference ID, service date, start time, initial close time, and forced close time.                                                                               |
+| Configurable extension rules  | Buyers choose how a late-auction event can extend bidding.                                  | Supports `bid_received`, `any_rank_change`, and `l1_rank_change` trigger types, with configurable `X` and `Y` minute values.                                                             |
+| Supplier quotations           | Suppliers submit a structured quotation for an active auction.                              | Captures carrier name, freight charges, origin charges, destination charges, transit time, and quote validity.                                                                           |
+| Server-side total calculation | The API calculates the authoritative quotation amount.                                      | `total_bid_amount = freight_charges + origin_charges + destination_charges`, using Python `Decimal` and database `NUMERIC(14, 2)`.                                                       |
+| Own-best-bid validation       | Prevents a supplier from replacing their best quote with an equal or higher total.          | Each accepted bid must be strictly lower than that supplier's previous lowest accepted bid for the RFQ.                                                                                  |
+| Supplier leaderboard          | Ranks suppliers by their best accepted quotation.                                           | Shows `L1`, `L2`, `L3`, and subsequent ranks; equal totals are ordered by submission time, then bid ID.                                                                                  |
+| Bid history                   | Preserves the sequence of accepted supplier quotations.                                     | Each accepted bid is inserted as a new record; historical bid rows are not overwritten by later submissions.                                                                             |
+| Automatic auction extensions  | Applies the configured extension rule when a qualifying event occurs in the trigger window. | Adds `Y` minutes to the current close time and caps it at `forced_bid_close_at`.                                                                                                         |
+| Activity log                  | Provides an auction-level event history.                                                    | Records RFQ creation, bid submission, rank/L1 changes, extensions, and the forced-close cap event.                                                                                       |
+| Live auction status           | Displays scheduled, active, and completed auction states.                                   | The API derives `Scheduled`, `Active`, `Closed`, or `Force Closed` from UTC schedule timestamps on each relevant request.                                                                |
+| Buyer dashboard               | Summarizes auctions created by the buyer.                                                   | Displays role-aware auction and activity metrics, with recent RFQs.                                                                                                                      |
+| Supplier dashboard            | Summarizes auctions and the supplier's participation.                                       | Displays participation, bid, and L1-position metrics, along with recent auctions.                                                                                                        |
+| Auction discovery             | Helps authenticated users find auctions.                                                    | Supports text search, status filtering, and sorting by close time, lowest bid, or creation date.                                                                                         |
+| Live auction details          | Keeps the detail view current during bidding.                                               | Refreshes auction details, leaderboard, bid history, and activity through REST requests every 8 seconds. The countdown display ticks every second and uses the API's server time offset. |
+| Responsive application shell  | Provides navigation for desktop and smaller screens.                                        | Uses a sidebar, mobile navigation drawer, and role-aware navigation items.                                                                                                               |
 
 ---
 
 ## 🧭 Application Overview
 
-| Page / Route | Available to | Purpose |
-|---|---|---|
-| `/register` | Public | Create a buyer or supplier account. |
-| `/login` | Public | Sign in and receive an access token. |
-| `/dashboard` | Authenticated | Show the buyer dashboard or supplier dashboard based on the signed-in user's role. |
-| `/auctions` | Authenticated | Browse, search, filter, and sort RFQs and auctions. |
-| `/auctions/:rfqId` | Authenticated | Review auction details, the supplier leaderboard, bid history, schedule, and activity log. |
-| `/auctions/:rfqId/bid` | Suppliers | Submit a quotation for an eligible active auction. |
-| `/rfqs/new` | Buyers | Create an RFQ and configure the auction extension behavior. |
+| Page / Route           | Available to  | Purpose                                                                                    |
+| ---------------------- | ------------- | ------------------------------------------------------------------------------------------ |
+| `/register`            | Public        | Create a buyer or supplier account.                                                        |
+| `/login`               | Public        | Sign in and receive an access token.                                                       |
+| `/dashboard`           | Authenticated | Show the buyer dashboard or supplier dashboard based on the signed-in user's role.         |
+| `/auctions`            | Authenticated | Browse, search, filter, and sort RFQs and auctions.                                        |
+| `/auctions/:rfqId`     | Authenticated | Review auction details, the supplier leaderboard, bid history, schedule, and activity log. |
+| `/auctions/:rfqId/bid` | Suppliers     | Submit a quotation for an eligible active auction.                                         |
+| `/rfqs/new`            | Buyers        | Create an RFQ and configure the auction extension behavior.                                |
 
 ### Main user workflows
 
@@ -102,34 +102,36 @@ There is no supplier invitation or buyer approval workflow in the current implem
 
 ---
 
-## 🖥️ Screenshots and Demo
+## 🖥️ Live Demo
 
-No screenshot files or image assets were included in the uploaded repository. Screenshots are therefore not embedded here. Add genuine application captures to the repository and link their actual relative paths in this section when they are available.
+The Auction RFQ application is deployed and accessible online.
 
-The frontend can be previewed locally by following the [installation instructions](#-local-development-setup).
+**[🚀 Open Live Application](https://auction-rfq.vercel.app/login)**
+
+The frontend can also be previewed locally by following the [Local Development Setup](#-local-development-setup).
 
 ---
 
 ## 🧰 Technology Stack
 
-| Layer | Technology | Role in the project |
-|---|---|---|
-| Frontend | React 18 | Component-based user interface and application state. |
-| Frontend tooling | Vite 6 | Local development server and production bundling. |
-| Routing | React Router 6 | Client-side navigation and protected page routes. |
-| HTTP client | Axios | Calls the FastAPI REST endpoints and attaches the bearer token. |
-| Icons | Lucide React | Interface icons. |
-| Styling | CSS | Application styles and shared CSS variables; no UI component framework is listed in the frontend dependencies. |
-| Backend runtime | Python 3.11+ | Backend application runtime. |
-| API framework | FastAPI | REST endpoints, dependency injection, validation integration, and interactive API documentation. |
-| ORM | SQLAlchemy 2 | Database models, queries, relationships, and transaction handling. |
-| Validation and settings | Pydantic 2 / pydantic-settings | Request and response schemas and environment-based application settings. |
-| Database migrations | Alembic | Versioned schema migrations. |
-| Authentication | PyJWT and bcrypt | Signed JWT access tokens and password hashing/verification. |
-| PostgreSQL driver | psycopg 3 | PostgreSQL connectivity through SQLAlchemy. |
-| Database | PostgreSQL or SQLite | PostgreSQL is the intended relational database; SQLite is the default local fallback and is also used by the automated test fixtures. The project documentation describes Neon as a hosted PostgreSQL option. |
-| Testing | Pytest, FastAPI TestClient, HTTPX | Backend business-logic and API tests. |
-| Fonts | Google Fonts (Inter) | Loads the Inter font from the Google Fonts stylesheet referenced by the frontend HTML. |
+| Layer                   | Technology                        | Role in the project                                                                                                                                                                                           |
+| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend                | React 18                          | Component-based user interface and application state.                                                                                                                                                         |
+| Frontend tooling        | Vite 6                            | Local development server and production bundling.                                                                                                                                                             |
+| Routing                 | React Router 6                    | Client-side navigation and protected page routes.                                                                                                                                                             |
+| HTTP client             | Axios                             | Calls the FastAPI REST endpoints and attaches the bearer token.                                                                                                                                               |
+| Icons                   | Lucide React                      | Interface icons.                                                                                                                                                                                              |
+| Styling                 | CSS                               | Application styles and shared CSS variables; no UI component framework is listed in the frontend dependencies.                                                                                                |
+| Backend runtime         | Python 3.11+                      | Backend application runtime.                                                                                                                                                                                  |
+| API framework           | FastAPI                           | REST endpoints, dependency injection, validation integration, and interactive API documentation.                                                                                                              |
+| ORM                     | SQLAlchemy 2                      | Database models, queries, relationships, and transaction handling.                                                                                                                                            |
+| Validation and settings | Pydantic 2 / pydantic-settings    | Request and response schemas and environment-based application settings.                                                                                                                                      |
+| Database migrations     | Alembic                           | Versioned schema migrations.                                                                                                                                                                                  |
+| Authentication          | PyJWT and bcrypt                  | Signed JWT access tokens and password hashing/verification.                                                                                                                                                   |
+| PostgreSQL driver       | psycopg 3                         | PostgreSQL connectivity through SQLAlchemy.                                                                                                                                                                   |
+| Database                | PostgreSQL or SQLite              | PostgreSQL is the intended relational database; SQLite is the default local fallback and is also used by the automated test fixtures. The project documentation describes Neon as a hosted PostgreSQL option. |
+| Testing                 | Pytest, FastAPI TestClient, HTTPX | Backend business-logic and API tests.                                                                                                                                                                         |
+| Fonts                   | Google Fonts (Inter)              | Loads the Inter font from the Google Fonts stylesheet referenced by the frontend HTML.                                                                                                                        |
 
 The backend dependencies are declared in `backend/requirements.txt`. Frontend dependency ranges and the npm lockfile are declared in `frontend/package.json` and `frontend/package-lock.json` respectively.
 
@@ -204,11 +206,11 @@ sequenceDiagram
 
 The trigger window is evaluated against the **current** close time, including any extensions already applied:
 
-| Trigger value | Extension condition |
-|---|---|
-| `bid_received` | An accepted bid is submitted during the final `X` minutes. |
+| Trigger value     | Extension condition                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| `bid_received`    | An accepted bid is submitted during the final `X` minutes.                                         |
 | `any_rank_change` | An accepted bid during the final `X` minutes changes at least one supplier's leaderboard position. |
-| `l1_rank_change` | An accepted bid during the final `X` minutes changes the identity of the L1 (lowest) supplier. |
+| `l1_rank_change`  | An accepted bid during the final `X` minutes changes the identity of the L1 (lowest) supplier.     |
 
 The window is inclusive at its start and exclusive at the current close time: `[current_bid_close_at - X, current_bid_close_at)`. When a trigger qualifies, the next close time is calculated as:
 
@@ -341,20 +343,20 @@ auction-rfq-main/
 
 ### Key backend modules
 
-| Path | Responsibility |
-|---|---|
-| `backend/app/api/` | FastAPI route definitions for authentication, RFQs, bidding, dashboards, activity, and health checks. |
-| `backend/app/api/deps.py` | Resolves the bearer token to a database user and provides buyer/supplier role dependencies. |
-| `backend/app/core/` | Runtime configuration, password/JWT helpers, and UTC date-time utilities. |
-| `backend/app/db/` | SQLAlchemy metadata, database session setup, and optional demo-data seeding. |
-| `backend/app/models/` | SQLAlchemy models for users, RFQs, bids, and auction activity. |
-| `backend/app/schemas/` | Pydantic input and output models. |
-| `backend/app/services/` | Application logic for authentication, RFQ lifecycle, bid submission, ranking, extensions, and dashboard summaries. |
-| `backend/migrations/` | Alembic environment and the initial database schema migration. |
-| `backend/tests/` | API and auction business-rule tests. |
-| `frontend/src/pages/` | Application screens for buyers and suppliers. |
-| `frontend/src/context/` | Client-side authentication state and token restoration. |
-| `frontend/src/services/api.js` | Shared Axios client, bearer-token injection, and API method wrappers. |
+| Path                           | Responsibility                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `backend/app/api/`             | FastAPI route definitions for authentication, RFQs, bidding, dashboards, activity, and health checks.              |
+| `backend/app/api/deps.py`      | Resolves the bearer token to a database user and provides buyer/supplier role dependencies.                        |
+| `backend/app/core/`            | Runtime configuration, password/JWT helpers, and UTC date-time utilities.                                          |
+| `backend/app/db/`              | SQLAlchemy metadata, database session setup, and optional demo-data seeding.                                       |
+| `backend/app/models/`          | SQLAlchemy models for users, RFQs, bids, and auction activity.                                                     |
+| `backend/app/schemas/`         | Pydantic input and output models.                                                                                  |
+| `backend/app/services/`        | Application logic for authentication, RFQ lifecycle, bid submission, ranking, extensions, and dashboard summaries. |
+| `backend/migrations/`          | Alembic environment and the initial database schema migration.                                                     |
+| `backend/tests/`               | API and auction business-rule tests.                                                                               |
+| `frontend/src/pages/`          | Application screens for buyers and suppliers.                                                                      |
+| `frontend/src/context/`        | Client-side authentication state and token restoration.                                                            |
+| `frontend/src/services/api.js` | Shared Axios client, bearer-token injection, and API method wrappers.                                              |
 
 ---
 
@@ -362,13 +364,13 @@ auction-rfq-main/
 
 ### Prerequisites
 
-| Tool | Version / requirement |
-|---|---|
-| Python | 3.11 or later recommended. |
-| Node.js | 18 or later. |
-| npm | Included with Node.js; the repository includes `package-lock.json`. |
+| Tool     | Version / requirement                                                               |
+| -------- | ----------------------------------------------------------------------------------- |
+| Python   | 3.11 or later recommended.                                                          |
+| Node.js  | 18 or later.                                                                        |
+| npm      | Included with Node.js; the repository includes `package-lock.json`.                 |
 | Database | PostgreSQL for a shared or production-like setup, or SQLite for a simple local run. |
-| Git | Required to clone the repository. |
+| Git      | Required to clone the repository.                                                   |
 
 ### 1. Clone the repository
 
@@ -457,9 +459,9 @@ The seed script creates missing demo records and leaves records with the same de
 
 **Demo accounts created by the seed script**
 
-| Role | Email | Password |
-|---|---|---|
-| Buyer | `buyer@demo.com` | `BuyerPass123!` |
+| Role       | Email                 | Password           |
+| ---------- | --------------------- | ------------------ |
+| Buyer      | `buyer@demo.com`      | `BuyerPass123!`    |
 | Supplier A | `supplier.a@demo.com` | `SupplierPass123!` |
 | Supplier B | `supplier.b@demo.com` | `SupplierPass123!` |
 | Supplier C | `supplier.c@demo.com` | `SupplierPass123!` |
@@ -476,13 +478,13 @@ uvicorn app.main:app --reload --port 8000
 
 The API is now available at:
 
-| Resource | URL |
-|---|---|
-| API root | `http://localhost:8000/` |
-| API base path | `http://localhost:8000/api` |
-| Swagger UI | `http://localhost:8000/docs` |
-| ReDoc | `http://localhost:8000/redoc` |
-| Health check | `http://localhost:8000/api/health` |
+| Resource      | URL                                |
+| ------------- | ---------------------------------- |
+| API root      | `http://localhost:8000/`           |
+| API base path | `http://localhost:8000/api`        |
+| Swagger UI    | `http://localhost:8000/docs`       |
+| ReDoc         | `http://localhost:8000/redoc`      |
+| Health check  | `http://localhost:8000/api/health` |
 
 ### 7. Install and configure the frontend
 
@@ -523,16 +525,16 @@ npm run preview
 
 ### Useful development commands
 
-| Location | Command | Purpose |
-|---|---|---|
-| `backend/` | `uvicorn app.main:app --reload --port 8000` | Start the FastAPI development server. |
-| `backend/` | `alembic upgrade head` | Apply database migrations. |
-| `backend/` | `python -m app.db.seed` | Add optional demo users and auction data. |
-| `backend/` | `pytest -v` | Run backend tests. |
-| `frontend/` | `npm ci` | Install exact frontend dependency versions from the lockfile. |
-| `frontend/` | `npm run dev` | Start the Vite development server. |
-| `frontend/` | `npm run build` | Create a production frontend bundle. |
-| `frontend/` | `npm run preview` | Preview the production bundle locally. |
+| Location    | Command                                     | Purpose                                                       |
+| ----------- | ------------------------------------------- | ------------------------------------------------------------- |
+| `backend/`  | `uvicorn app.main:app --reload --port 8000` | Start the FastAPI development server.                         |
+| `backend/`  | `alembic upgrade head`                      | Apply database migrations.                                    |
+| `backend/`  | `python -m app.db.seed`                     | Add optional demo users and auction data.                     |
+| `backend/`  | `pytest -v`                                 | Run backend tests.                                            |
+| `frontend/` | `npm ci`                                    | Install exact frontend dependency versions from the lockfile. |
+| `frontend/` | `npm run dev`                               | Start the Vite development server.                            |
+| `frontend/` | `npm run build`                             | Create a production frontend bundle.                          |
+| `frontend/` | `npm run preview`                           | Preview the production bundle locally.                        |
 
 ---
 
@@ -542,18 +544,18 @@ The application uses Pydantic Settings for backend configuration and Vite enviro
 
 ### Backend (`backend/.env`)
 
-| Variable | Purpose | Example | Required? |
-|---|---|---|---|
-| `DATABASE_URL` | SQLAlchemy database connection URL. PostgreSQL URLs are normalized to the `psycopg` driver. | `postgresql://<USER>:<PASSWORD>@<HOST>/<DB>?sslmode=require` | Optional for local SQLite; set for PostgreSQL or deployment. |
-| `SECRET_KEY` | Secret used to sign and verify JWT access tokens. | `<GENERATE_A_RANDOM_SECRET>` | Has a development fallback, but **must be explicitly set to a strong secret in deployed environments**. |
-| `ALGORITHM` | JWT signing algorithm. | `HS256` | Optional; defaults to `HS256`. |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime in minutes. | `60` | Optional; defaults to `60`. |
-| `FRONTEND_ORIGIN` | Comma-separated list of allowed frontend origins for CORS. | `http://localhost:5173` | Optional; defaults to `http://localhost:5173`. |
+| Variable                      | Purpose                                                                                     | Example                                                      | Required?                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                | SQLAlchemy database connection URL. PostgreSQL URLs are normalized to the `psycopg` driver. | `postgresql://<USER>:<PASSWORD>@<HOST>/<DB>?sslmode=require` | Optional for local SQLite; set for PostgreSQL or deployment.                                            |
+| `SECRET_KEY`                  | Secret used to sign and verify JWT access tokens.                                           | `<GENERATE_A_RANDOM_SECRET>`                                 | Has a development fallback, but **must be explicitly set to a strong secret in deployed environments**. |
+| `ALGORITHM`                   | JWT signing algorithm.                                                                      | `HS256`                                                      | Optional; defaults to `HS256`.                                                                          |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime in minutes.                                                           | `60`                                                         | Optional; defaults to `60`.                                                                             |
+| `FRONTEND_ORIGIN`             | Comma-separated list of allowed frontend origins for CORS.                                  | `http://localhost:5173`                                      | Optional; defaults to `http://localhost:5173`.                                                          |
 
 ### Frontend (`frontend/.env`)
 
-| Variable | Purpose | Example | Required? |
-|---|---|---|---|
+| Variable            | Purpose                                                                                                       | Example                     | Required?                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------- |
 | `VITE_API_BASE_URL` | Base URL used by the Axios API client. The frontend appends endpoint paths such as `/auth/login` and `/rfqs`. | `http://localhost:8000/api` | Optional; defaults to `http://localhost:8000/api`. |
 
 **Important:** Vite variables prefixed with `VITE_` are included in the client-side build. Do not place passwords, JWT signing secrets, database credentials, or other private values in frontend environment variables.
@@ -571,45 +573,45 @@ The API base path is `/api`. Unless marked **Public**, endpoints below require a
 
 ### Authentication
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | Public | Create a buyer or supplier account and return an access token. |
-| `POST` | `/api/auth/login` | Public | Validate credentials and return an access token. |
-| `GET` | `/api/auth/me` | Authenticated | Return the current user's public profile. |
+| Method | Endpoint             | Access        | Description                                                    |
+| ------ | -------------------- | ------------- | -------------------------------------------------------------- |
+| `POST` | `/api/auth/register` | Public        | Create a buyer or supplier account and return an access token. |
+| `POST` | `/api/auth/login`    | Public        | Validate credentials and return an access token.               |
+| `GET`  | `/api/auth/me`       | Authenticated | Return the current user's public profile.                      |
 
 ### RFQs and auctions
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/api/rfqs` | Buyer | Create an RFQ and configure its auction schedule and extension rules. |
-| `GET` | `/api/rfqs` | Authenticated | List auctions, with optional search, status filter, sorting, and creator filter. |
-| `GET` | `/api/rfqs/{rfq_id}` | Authenticated | Return RFQ details, live status, server time, L1 supplier, and the current user's best bid when applicable. |
+| Method | Endpoint             | Access        | Description                                                                                                 |
+| ------ | -------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/rfqs`          | Buyer         | Create an RFQ and configure its auction schedule and extension rules.                                       |
+| `GET`  | `/api/rfqs`          | Authenticated | List auctions, with optional search, status filter, sorting, and creator filter.                            |
+| `GET`  | `/api/rfqs/{rfq_id}` | Authenticated | Return RFQ details, live status, server time, L1 supplier, and the current user's best bid when applicable. |
 
 `GET /api/rfqs` supports these query parameters:
 
-| Parameter | Accepted values / behavior |
-|---|---|
-| `search` | Optional text matched against RFQ name or reference ID. |
-| `status` | `Scheduled`, `Active`, `Closed`, or `Force Closed`. |
-| `sort_by` | `close_asc` (default), `close_desc`, `lowest_bid_asc`, `lowest_bid_desc`, or `newest`. |
-| `mine` | Boolean; when `true`, filters RFQs to those whose `buyer_id` matches the current user's ID. |
+| Parameter | Accepted values / behavior                                                                  |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `search`  | Optional text matched against RFQ name or reference ID.                                     |
+| `status`  | `Scheduled`, `Active`, `Closed`, or `Force Closed`.                                         |
+| `sort_by` | `close_asc` (default), `close_desc`, `lowest_bid_asc`, `lowest_bid_desc`, or `newest`.      |
+| `mine`    | Boolean; when `true`, filters RFQs to those whose `buyer_id` matches the current user's ID. |
 
 ### Bidding, leaderboard, and activity
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/api/rfqs/{rfq_id}/bids` | Supplier | Submit a quotation to an active auction. |
-| `GET` | `/api/rfqs/{rfq_id}/bids` | Authenticated | Return accepted bids for the RFQ, ordered by total amount and submission time. |
-| `GET` | `/api/rfqs/{rfq_id}/leaderboard` | Authenticated | Return the supplier leaderboard based on each supplier's best bid. |
-| `GET` | `/api/rfqs/{rfq_id}/activity` | Authenticated | Return the RFQ activity events in reverse chronological order. |
+| Method | Endpoint                         | Access        | Description                                                                    |
+| ------ | -------------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| `POST` | `/api/rfqs/{rfq_id}/bids`        | Supplier      | Submit a quotation to an active auction.                                       |
+| `GET`  | `/api/rfqs/{rfq_id}/bids`        | Authenticated | Return accepted bids for the RFQ, ordered by total amount and submission time. |
+| `GET`  | `/api/rfqs/{rfq_id}/leaderboard` | Authenticated | Return the supplier leaderboard based on each supplier's best bid.             |
+| `GET`  | `/api/rfqs/{rfq_id}/activity`    | Authenticated | Return the RFQ activity events in reverse chronological order.                 |
 
 ### Dashboard and health
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `GET` | `/api/dashboard/summary` | Authenticated | Return role-aware dashboard metrics and recent auctions. |
-| `GET` | `/api/health` | Public | Return application status, database connectivity status, and server time. |
-| `GET` | `/` | Public | Return a small API status response with documentation and health paths. |
+| Method | Endpoint                 | Access        | Description                                                               |
+| ------ | ------------------------ | ------------- | ------------------------------------------------------------------------- |
+| `GET`  | `/api/dashboard/summary` | Authenticated | Return role-aware dashboard metrics and recent auctions.                  |
+| `GET`  | `/api/health`            | Public        | Return application status, database connectivity status, and server time. |
+| `GET`  | `/`                      | Public        | Return a small API status response with documentation and health paths.   |
 
 ### Authentication format
 
@@ -687,15 +689,15 @@ The backend calculates `total_bid_amount`; clients cannot choose the authoritati
 
 ### Common response status codes
 
-| Status | Meaning in this API |
-|---|---|
-| `201 Created` | Account, RFQ, or bid created successfully. |
-| `400 Bad Request` | Bidding is not currently allowed, or the supplier's new total does not improve on their previous best. |
-| `401 Unauthorized` | Missing, invalid, or expired bearer token, or invalid login credentials. |
-| `403 Forbidden` | Authenticated user does not have the required role. |
-| `404 Not Found` | Requested RFQ does not exist. |
-| `409 Conflict` | Duplicate account email or RFQ reference ID. |
-| `422 Unprocessable Entity` | Request body or query parameter validation failed. |
+| Status                     | Meaning in this API                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `201 Created`              | Account, RFQ, or bid created successfully.                                                             |
+| `400 Bad Request`          | Bidding is not currently allowed, or the supplier's new total does not improve on their previous best. |
+| `401 Unauthorized`         | Missing, invalid, or expired bearer token, or invalid login credentials.                               |
+| `403 Forbidden`            | Authenticated user does not have the required role.                                                    |
+| `404 Not Found`            | Requested RFQ does not exist.                                                                          |
+| `409 Conflict`             | Duplicate account email or RFQ reference ID.                                                           |
+| `422 Unprocessable Entity` | Request body or query parameter validation failed.                                                     |
 
 ---
 
@@ -770,12 +772,12 @@ erDiagram
 
 ### Main tables
 
-| Table | Purpose | Important fields and relationships |
-|---|---|---|
-| `users` | Stores buyer and supplier accounts. | `email` is unique; `role` is `buyer` or `supplier`; `password_hash` stores the bcrypt hash. |
-| `rfqs` | Stores RFQ data, schedule, and extension configuration. | `buyer_id` references `users.id`; `reference_id` is unique; includes initial/current/forced close timestamps and extension settings. |
-| `bids` | Stores accepted supplier quotations. | `rfq_id` references `rfqs.id`; `supplier_id` references `users.id`; monetary columns use `NUMERIC(14, 2)`. |
-| `auction_activities` | Stores the chronological auction event log. | `rfq_id` references `rfqs.id`; nullable `bid_id` references the related bid when applicable. |
+| Table                | Purpose                                                 | Important fields and relationships                                                                                                   |
+| -------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`              | Stores buyer and supplier accounts.                     | `email` is unique; `role` is `buyer` or `supplier`; `password_hash` stores the bcrypt hash.                                          |
+| `rfqs`               | Stores RFQ data, schedule, and extension configuration. | `buyer_id` references `users.id`; `reference_id` is unique; includes initial/current/forced close timestamps and extension settings. |
+| `bids`               | Stores accepted supplier quotations.                    | `rfq_id` references `rfqs.id`; `supplier_id` references `users.id`; monetary columns use `NUMERIC(14, 2)`.                           |
+| `auction_activities` | Stores the chronological auction event log.             | `rfq_id` references `rfqs.id`; nullable `bid_id` references the related bid when applicable.                                         |
 
 ### Data and integrity rules
 
@@ -815,13 +817,13 @@ The repository contains the application code and database migration needed to de
 
 ### Deployment components
 
-| Component | Application requirement | Configuration to provide |
-|---|---|---|
-| Frontend | Build the React app with Vite. | Run `npm ci` and `npm run build`; publish the generated `frontend/dist/` files on a static hosting service. Set `VITE_API_BASE_URL` to the deployed API base URL at build time. |
-| Backend | Run the FastAPI ASGI application. | Install `backend/requirements.txt` and run `uvicorn app.main:app --host 0.0.0.0 --port <PORT>` from the `backend` directory, using the platform's assigned port. |
-| Database | PostgreSQL is the intended shared/production database. | Provision a PostgreSQL database, set `DATABASE_URL`, and run `alembic upgrade head` before serving traffic. The project docs describe Neon as a hosted PostgreSQL option. |
-| CORS | FastAPI uses `FRONTEND_ORIGIN` to build its allowed-origin list. | Set it to the exact deployed frontend origin. Multiple origins can be comma-separated. |
-| Authentication | JWT signing uses `SECRET_KEY` and `ALGORITHM`. | Provide a strong private `SECRET_KEY`; do not rely on the development fallback. |
+| Component      | Application requirement                                          | Configuration to provide                                                                                                                                                        |
+| -------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend       | Build the React app with Vite.                                   | Run `npm ci` and `npm run build`; publish the generated `frontend/dist/` files on a static hosting service. Set `VITE_API_BASE_URL` to the deployed API base URL at build time. |
+| Backend        | Run the FastAPI ASGI application.                                | Install `backend/requirements.txt` and run `uvicorn app.main:app --host 0.0.0.0 --port <PORT>` from the `backend` directory, using the platform's assigned port.                |
+| Database       | PostgreSQL is the intended shared/production database.           | Provision a PostgreSQL database, set `DATABASE_URL`, and run `alembic upgrade head` before serving traffic. The project docs describe Neon as a hosted PostgreSQL option.       |
+| CORS           | FastAPI uses `FRONTEND_ORIGIN` to build its allowed-origin list. | Set it to the exact deployed frontend origin. Multiple origins can be comma-separated.                                                                                          |
+| Authentication | JWT signing uses `SECRET_KEY` and `ALGORITHM`.                   | Provide a strong private `SECRET_KEY`; do not rely on the development fallback.                                                                                                 |
 
 ### Production deployment checklist
 
