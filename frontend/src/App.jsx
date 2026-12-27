@@ -6,6 +6,7 @@ import AuctionDetailsPage from "./pages/AuctionDetailsPage";
 import AuctionListingPage from "./pages/AuctionListingPage";
 import BuyerDashboardPage from "./pages/BuyerDashboardPage";
 import CreateRFQPage from "./pages/CreateRFQPage";
+import Home from "./pages/Home";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import SubmitBidPage from "./pages/SubmitBidPage";
@@ -21,6 +22,7 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
       <Route
         path="/register"
@@ -82,7 +84,7 @@ export default function App() {
         }
       />
 
-      <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
+      <Route path="*" element={<Navigate to={user ? "/dashboard" : "/"} replace />} />
     </Routes>
   );
 }
