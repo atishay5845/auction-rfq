@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { extractApiError } from "../services/api";
 
@@ -55,6 +55,14 @@ export default function RegisterPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+        <Link
+          to="/"
+          className="btn btn-ghost btn-sm"
+          style={{ marginBottom: 14, paddingLeft: 0 }}
+        >
+          <ArrowLeft size={15} />
+          <span>Back to home</span>
+        </Link>
         <div className="auth-brand">
           <div className="brand-mark">BL</div>
           <div className="brand-text">
